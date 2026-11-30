@@ -57,8 +57,57 @@ const packageJson = JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
 if (packageJson.devDependencies?.vite?.startsWith('8') && packageJson.devDependencies?.['@vitejs/plugin-react'] !== '6.3.0') {
   errors.push('Vite 8 should use the pinned official @vitejs/plugin-react 6.3.0 release.');
 }
+
+// Runtime stability, lazy-route reveal, form hardening & route-link regression checks
+const walkJsFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walkJsFiles(join(dir, entry.name)) : join(dir, entry.name)
+  );
+const appSrc = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+const definedRoutes = new Set([...appSrc.matchAll(/path="([^"]+)"/g)].map((m) => m[1]));
+const reactSourceFiles = walkJsFiles(join(root, 'src')).filter(
+  (p) => /\.(js|jsx)$/.test(p) && !p.includes('/legacy/')
+);
+for (const filePath of reactSourceFiles) {
+  const txt = readFileSync(filePath, 'utf8');
+  for (const m of txt.matchAll(/to="(\/[^"?#]*)/g)) {
+    const r = m[1] || '/';
+    if (!definedRoutes.has(r) && !r.startsWith('/assets')) {
+      errors.push(`Broken <Link to="${m[1]}"> in ${relative(root, filePath)}`);
+    }
+  }
+  for (const m of txt.matchAll(/["'`](\/assets\/[^"'`\s)]+)/g)) {
+    const clean = m[1].replace('/assets/', '');
+    if (!assetFiles.has(clean)) {
+      errors.push(`Missing runtime asset ${m[1]} in ${relative(root, filePath)}`);
+    }
+  }
+}
+
+const scrollHookJs = readFileSync(join(root, 'src/components/animations/useScrollAnimations.js'), 'utf8');
+if (!scrollHookJs.includes('MutationObserver') || !scrollHookJs.includes("removeEventListener('resize', handleResize)")) {
+  errors.push('useScrollAnimations.js must observe lazy Suspense DOM mounts and clean up handleResize.');
+}
+const scrollToTopJs = readFileSync(join(root, 'src/components/layout/ScrollToTop.jsx'), 'utf8');
+if (!scrollToTopJs.includes('MutationObserver')) {
+  errors.push('ScrollToTop.jsx must support delayed lazy-route hash anchor resolution.');
+}
+const curtainJs = readFileSync(join(root, 'src/components/layout/PageTransitionCurtain.jsx'), 'utf8');
+if (!curtainJs.includes('transitionIdRef') || !curtainJs.includes('STUCK_WATCHDOG_MS')) {
+  errors.push('PageTransitionCurtain.jsx must guard transitions with transitionIdRef and STUCK_WATCHDOG_MS.');
+}
+const conciergeSecJs = readFileSync(join(root, 'src/components/sections/ConciergeSection.jsx'), 'utf8');
+const conciergePageJs = readFileSync(join(root, 'src/pages/ConciergePage.jsx'), 'utf8');
+if (!conciergeSecJs.includes('submitLockRef') || !conciergePageJs.includes('conciergeLockRef') || !conciergePageJs.includes('nlLockRef')) {
+  errors.push('Contact and newsletter forms must maintain synchronous double-submit mutex locks.');
+}
+const heroSvgPath = join(root, 'public/curexia-ecosystem-v2.svg');
+if (!existsSync(heroSvgPath) || readFileSync(heroSvgPath).length > 300 * 1024) {
+  errors.push('public/curexia-ecosystem-v2.svg should stay optimized under 300 KB.');
+}
+
 if (errors.length) {
   console.error('Static verification failed:\n- ' + errors.join('\n- '));
   process.exit(1);
 }
-console.log(`Static verification passed. Checked ${requiredFragments.length} markup fragments, ${requiredIds.length} critical DOM IDs, backend exports, App Check, Firestore rules and external assets.`);
+console.log(`Static verification passed. Checked ${requiredFragments.length} markup fragments, ${requiredIds.length} critical DOM IDs, backend exports, App Check, Firestore rules, routes and runtime stability guards.`);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const INITIAL_PATIENTS = [
   {
@@ -58,10 +58,16 @@ export default function LivePatientQueueDemo() {
   const [queue, setQueue] = useState(INITIAL_PATIENTS);
   const [influxCount, setInfluxCount] = useState(4);
   const [toastMessage, setToastMessage] = useState('');
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage('');
     }, 3500);
   };
@@ -84,7 +90,7 @@ export default function LivePatientQueueDemo() {
 
     setQueue((prev) => [newPatient, ...prev]);
     setInfluxCount((c) => c + 1);
-    showToast(`Simulation: Influx event added ${template.name} via ${template.intake}`);
+    showToast(`Influx event: ${template.name} added via ${template.intake}`);
   };
 
   const cycleStatus = (id) => {
@@ -99,7 +105,7 @@ export default function LivePatientQueueDemo() {
       prev.map((item) => {
         if (item.id === id) {
           const next = STATUS_FLOW[item.status] || 'Waiting';
-          showToast(`Updated ${item.name} status to: ${next}`);
+          showToast(`Updated ${item.name} → ${next}`);
           return { ...item, status: next };
         }
         return item;
@@ -110,111 +116,108 @@ export default function LivePatientQueueDemo() {
   const activePatients = queue.filter((p) => p.status !== 'Completed').length;
 
   return (
-    <div className="w-full rounded-3xl bg-[#090416] border border-purple-500/25 p-6 sm:p-8 shadow-2xl relative overflow-hidden space-y-6">
-      {/* Ambient background glow */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="w-full h-full rounded-3xl bg-[#140626] border border-purple-400/25 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.65)] relative overflow-hidden space-y-5 flex flex-col justify-between">
+      <div className="absolute -top-24 -right-24 w-72 h-72 bg-fuchsia-600/15 rounded-full blur-[90px] pointer-events-none" />
 
-      {/* Header matching user reference Image 2 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08] relative z-10">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10 relative z-10">
         <div>
-          <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-purple-400 font-semibold block mb-1">
-            INTERACTIVE CLINICAL DEMO
+          <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-fuchsia-300 font-semibold block mb-1">
+            LIVE QUEUE SIMULATOR
           </span>
-          <h3 className="font-display text-2xl sm:text-3xl font-light text-white tracking-tight">
-            Live OPD Patient Queue Simulator
+          <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Click any patient to advance stage
           </h3>
         </div>
 
-        <div className="flex items-center gap-3.5 flex-wrap">
-          <div className="flex items-center gap-2 text-xs font-mono text-purple-300">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-purple-200/85">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{activePatients} patients in queue · Auto-sync active</span>
+            <span>{activePatients} active · Auto-sync</span>
           </div>
 
           <button
             onClick={handleSimulateInflux}
             type="button"
-            className="px-4 py-1.5 rounded-full bg-purple-900/40 border border-purple-400/40 hover:border-purple-300 hover:bg-purple-800/60 text-xs font-medium text-purple-200 transition-all shadow-lg shadow-purple-950/50 flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="px-4 py-1.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/45 hover:bg-fuchsia-500/35 text-xs font-semibold text-fuchsia-100 transition-all cursor-pointer active:scale-95"
           >
-            <span>+ Sim Influx</span>
+            + Sim Influx
           </button>
         </div>
       </div>
 
-      {/* Queue Cards List Container (Populated & Interactive!) */}
-      <div className="space-y-3 relative z-10">
+      {/* Queue Rows */}
+      <div className="space-y-2.5 relative z-10">
         {queue.map((patient) => {
-          let badgeStyle = 'bg-amber-500/15 border-amber-400/40 text-amber-300';
+          let badgeStyle = 'bg-amber-400/15 text-amber-200 border-amber-300/35';
           if (patient.status === 'In Room') {
-            badgeStyle = 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.3)]';
+            badgeStyle = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
           } else if (patient.status === 'Next') {
-            badgeStyle = 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.3)]';
+            badgeStyle = 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/45';
           } else if (patient.status === 'Completed') {
-            badgeStyle = 'bg-white/[0.05] border-white/20 text-white/50 line-through';
+            badgeStyle = 'bg-white/5 text-purple-300/50 border-white/10 line-through';
           }
 
           return (
-            <div
+            <button
               key={patient.id}
+              type="button"
               onClick={() => cycleStatus(patient.id)}
-              className="p-4 sm:p-4.5 rounded-2xl bg-[#0d071f]/80 hover:bg-[#140b30] border border-white/10 hover:border-purple-400/40 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer group"
-              title="Click to advance status"
+              title="Click to advance consultation stage"
+              className="w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-fuchsia-400/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer group"
             >
-              <div className="flex items-start sm:items-center gap-3.5">
-                <span className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/10 font-mono text-xs font-semibold text-champagne shrink-0">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <span className="px-2.5 py-1 rounded-lg bg-[#0B0314] border border-fuchsia-400/30 font-mono text-xs text-fuchsia-200 shrink-0">
                   {patient.token}
                 </span>
 
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-display text-sm sm:text-base font-medium text-white group-hover:text-champagne transition-colors">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-display font-semibold text-sm text-white group-hover:text-fuchsia-200 transition-colors">
                       {patient.name}
                     </span>
-                    <span className="text-[11px] font-mono text-stonewarm/80">
+                    <span className="text-[11px] font-mono text-purple-200/60">
                       ({patient.ageSex})
                     </span>
                   </div>
-                  <p className="text-xs text-stonewarm/90 font-light">
-                    {patient.department} &nbsp;·&nbsp;{' '}
-                    <span className="text-purple-300">{patient.intake}</span>
+                  <p className="text-[11px] text-purple-200/70 truncate">
+                    {patient.department} · <span className="text-fuchsia-200/90">{patient.intake}</span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 sm:gap-4 shrink-0 self-end sm:self-center">
-                <span className="text-[11px] font-mono text-cyan-300/80 hidden md:inline">
+              <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                <span className="text-[11px] font-mono text-cyan-300/85 hidden md:inline">
                   {patient.vitals}
                 </span>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cycleStatus(patient.id);
-                  }}
-                  className={`px-3 py-1 rounded-full border text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer ${badgeStyle}`}
+                <span
+                  className={`px-3 py-1 rounded-full border font-mono text-[10px] uppercase tracking-wider ${badgeStyle}`}
                 >
                   {patient.status}
-                </button>
+                </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
       {/* Real-time Toast Feedback */}
       {toastMessage && (
-        <div className="px-4 py-2.5 rounded-xl bg-purple-950/80 border border-purple-400/30 text-xs font-mono text-purple-200 shadow-xl transition-all animate-fade-in flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="px-4 py-2 rounded-xl bg-fuchsia-950/80 border border-fuchsia-400/40 text-xs font-mono text-fuchsia-200 flex items-center gap-2 relative z-10"
+        >
+          <span className="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Footer Instructions */}
-      <div className="flex items-center justify-between text-[11px] font-mono text-stonewarm/70 pt-2 border-t border-white/[0.05]">
-        <span>Click any row or status badge to advance patient consultation stage</span>
-        <span>AES-256 Encrypted Telemetry</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-purple-200/60 pt-2 border-t border-white/[0.06] relative z-10">
+        <span>Click any row to cycle Waiting → Next → In Room → Completed</span>
+        <span>AES-256 Telemetry</span>
       </div>
     </div>
   );

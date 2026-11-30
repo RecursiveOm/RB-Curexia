@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PageHero from '../components/ui/PageHero.jsx';
 import NextPageCta from '../components/ui/NextPageCta.jsx';
-import ArchitectureRooms3D from '../components/3d/ArchitectureRooms3D.jsx';
+import HeroSection from '../components/sections/HeroSection.jsx';
+import MaskedHeading from '../components/animations/MaskedHeading.jsx';
+import { useDynamicStaggerRefresh } from '../components/animations/useScrollAnimations.js';
 import { ALL_24_SERVICES_DATA } from '../data/ecosystemData.js';
 
 const MAJOR_SERVICE_IDS = [
-  'panacea',
+  'clinical-mode',
   'curenest',
   'labonix',
   'pharmixo',
-  'pad',
-  'locker',
-  'biometric',
-  'vault'
+  'digital-pad',
+  'drug-locker',
+  'biometric-id',
+  'report-vault'
 ];
 
 export default function ArchitecturePage() {
@@ -20,6 +22,9 @@ export default function ArchitecturePage() {
   const [selectedPillar, setSelectedPillar] = useState('all');
   const [activeService, setActiveService] = useState(ALL_24_SERVICES_DATA[0]);
   const [showAllServices, setShowAllServices] = useState(false);
+  const gridRef = useRef(null);
+
+  useDynamicStaggerRefresh(gridRef, `${selectedPillar}-${showAllServices}-${searchQuery}`);
 
   const filteredServices = ALL_24_SERVICES_DATA.filter((s) => {
     const matchesSearch =
@@ -36,7 +41,6 @@ export default function ArchitecturePage() {
     return matchesSearch && matchesPillar;
   });
 
-  // If user hasn't searched or filtered, display only major flagship services unless expanded
   const displayedServices =
     !showAllServices && !searchQuery.trim() && selectedPillar === 'all'
       ? filteredServices.filter((s) => MAJOR_SERVICE_IDS.includes(s.id))
@@ -51,227 +55,216 @@ export default function ArchitecturePage() {
         title="One Connected Healthcare Ecosystem for"
         highlight="Modern Care."
         description="A synchronized clinical network unifying outpatient consultation, critical inpatient telemetry, automated pathology diagnostics, and pharmacy fulfillment into a secure, low-latency framework."
-        primaryCtaText="Inspect 4 Core Nodes"
-        primaryCtaLink="#interactive-nodes"
+        primaryCtaText="Explore Connected Platforms"
+        primaryCtaLink="#act-hero"
         secondaryCtaText="Book Architecture Briefing"
         secondaryCtaLink="/concierge"
         pageId="architecture"
       />
 
-      {/* 2. Interactive 3D Room-Based Architecture */}
-      <section className="relative z-10 w-full py-20 px-6 sm:px-12 lg:px-16 border-t border-white/[0.08]" id="interactive-nodes">
-        <div className="w-full max-w-[1520px] mx-auto space-y-12">
-          <div className="max-w-3xl space-y-4">
-            <span className="text-xs font-mono tracking-widest uppercase text-champagne block font-semibold">
-              THE 4 CORE HEALTHCARE NODES
-            </span>
-            <h2 className="satin-headline text-3xl sm:text-5xl font-light text-white">
-              Spatially Isolated, <span className="satin-champagne font-normal">Cryptographically Synced.</span>
-            </h2>
-            <p className="text-sm sm:text-base text-stonewarm leading-relaxed text-[#b4a8c9]">
-              Select any of the four architectural environments to inspect its specialized vector medical fixtures, operational protocols, and live telemetry data highways.
-            </p>
-          </div>
+      {/* 2. Split 2-Column Connected Platforms Suite + Crossed Marquee */}
+      <HeroSection />
 
-          <ArchitectureRooms3D />
-        </div>
-      </section>
-
-      {/* 3. Streamlined Service Matrix Explorer (Major Services by default + Expand Option) */}
-      <section className="relative z-10 w-full py-24 px-6 sm:px-12 lg:px-16 border-t border-white/[0.08] bg-[#070312]/60" id="services-24-matrix-anchor">
-        <div className="w-full max-w-[1520px] mx-auto space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-white/[0.08]">
+      {/* 3. Lavender-White Bento Service Matrix Explorer */}
+      <section
+        id="services-24-matrix-anchor"
+        className="relative z-10 bg-[#F8F6FF] text-[#120724] rounded-[2.5rem] sm:rounded-[3.5rem] mx-2 sm:mx-5 my-4 px-6 sm:px-12 lg:px-16 py-20 sm:py-28"
+      >
+        <div className="w-full max-w-[1300px] mx-auto space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-purple-200/80">
             <div className="space-y-3">
-              <span className="text-xs font-mono tracking-widest uppercase text-purple-400 block font-semibold">
-                SYSTEM CATALOG · {showAllServices ? '24 SERVICES' : 'MAJOR SERVICES'}
+              <span className="text-xs font-mono tracking-widest uppercase text-purple-700 block font-semibold">
+                SYSTEM CATALOG · {showAllServices || selectedPillar !== 'all' || searchQuery ? '24 SERVICES' : '8 FLAGSHIP ENGINES'}
               </span>
-              <h2 className="satin-headline text-3xl sm:text-5xl font-light text-white">
-                Core Platform <span className="satin-champagne font-normal">Service Matrix.</span>
-              </h2>
-              <p className="text-sm text-stonewarm max-w-xl leading-relaxed text-[#b4a8c9]">
+              <MaskedHeading
+                as="h2"
+                title="Core Platform"
+                highlight="Service Matrix."
+                highlightClass="grad-serif-light"
+                className="font-display font-bold text-3xl sm:text-5xl text-[#120724]"
+              />
+              <p className="text-sm text-slate-600 max-w-xl leading-relaxed">
                 Showing major flagship engines powering clinical care, inpatient telemetry, and automated pathology. Expand below to inspect all 24 ecosystem modules.
               </p>
             </div>
 
-            {/* Pillar Filter Tabs */}
+            {/* Pillar Filter Pills */}
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => { setSelectedPillar('all'); setShowAllServices(true); }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${
-                  selectedPillar === 'all'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-white/[0.04] text-stonewarm hover:text-white border border-white/10'
-                }`}
-              >
-                All 24 Services
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSelectedPillar('support'); setShowAllServices(true); }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${
-                  selectedPillar === 'support'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-white/[0.04] text-stonewarm hover:text-white border border-white/10'
-                }`}
-              >
-                Clinical support
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSelectedPillar('analytics'); setShowAllServices(true); }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${
-                  selectedPillar === 'analytics'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-white/[0.04] text-stonewarm hover:text-white border border-white/10'
-                }`}
-              >
-                Analytics &amp; operations
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSelectedPillar('core'); setShowAllServices(true); }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${
-                  selectedPillar === 'core'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-white/[0.04] text-stonewarm hover:text-white border border-white/10'
-                }`}
-              >
-                Core platforms
-              </button>
+              {[
+                { id: 'all', label: 'All 24 Services' },
+                { id: 'support', label: 'Clinical support' },
+                { id: 'analytics', label: 'Analytics & operations' },
+                { id: 'core', label: 'Core platforms' }
+              ].map((tab) => {
+                const active = selectedPillar === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPillar(tab.id);
+                      setShowAllServices(true);
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all ${active
+                      ? 'bg-[#120724] text-white shadow-md'
+                      : 'bg-white text-purple-900 border border-purple-200 hover:border-fuchsia-400'
+                      }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Search Input Bar */}
-          <div className="relative max-w-md">
-            <input
-              id="service-search-input"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value) setShowAllServices(true); }}
-              placeholder="Search services (e.g. eRx, Ward, Drug Locker, OCR)..."
-              className="w-full px-5 py-3 rounded-2xl bg-white/[0.04] border border-white/15 text-sm text-bone placeholder-stonewarm/50 focus:outline-none focus:border-champagne"
-            />
-          </div>
-
-          {/* Featured Spotlight Card */}
-          <div id="featured-service-panel" className="p-7 rounded-3xl bg-[#0d071f] border border-purple-500/30 space-y-3 shadow-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-champagne">
-                SERVICE SPOTLIGHT · {activeService.catName}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-purple-900/60 border border-purple-400/30 text-[9px] font-mono text-purple-200">
-                {activeService.badge}
-              </span>
+          {/* Search Bar + Featured Spotlight */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <label htmlFor="service-search-input" className="block font-mono text-[10px] uppercase tracking-wider text-purple-700 font-semibold">
+                Search Ecosystem Modules
+              </label>
+              <input
+                id="service-search-input"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (e.target.value) setShowAllServices(true);
+                }}
+                placeholder="Search e.g. eRx, Ward, Drug Locker, OCR..."
+                className="w-full px-5 py-3 rounded-2xl bg-white border border-purple-200 text-sm text-[#120724] placeholder-slate-400 focus:outline-none focus:border-fuchsia-500 shadow-sm"
+              />
             </div>
-            <h3 id="spot-title" className="text-2xl font-semibold text-white">
-              {activeService.title}
-            </h3>
-            <p className="text-xs text-purple-300 font-mono">
-              {activeService.sub}
-            </p>
-            <p className="text-sm text-stonewarm leading-relaxed text-[#c3b6d6]">
-              {activeService.desc}
-            </p>
+
+            <div
+              id="featured-service-panel"
+              className="lg:col-span-8 p-6 sm:p-7 rounded-3xl bg-[#140626] text-white border border-fuchsia-400/30 space-y-2.5 shadow-xl"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono tracking-widest uppercase text-fuchsia-300">
+                  SERVICE SPOTLIGHT · {activeService.catName}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/35 text-[10px] font-mono text-fuchsia-200">
+                  {activeService.badge}
+                </span>
+              </div>
+              <h3 id="spot-title" className="font-display text-2xl font-bold text-white">
+                {activeService.title}
+              </h3>
+              <p className="text-xs text-amber-200 font-mono">
+                {activeService.sub}
+              </p>
+              <p className="text-sm text-purple-100/80 leading-relaxed">
+                {activeService.desc}
+              </p>
+            </div>
           </div>
 
-          {/* Services Grid (Shows 8 Major Flagships by default) */}
-          <div id="services-24-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {/* Responsive Bento Grid (1 / 2 / 4 cols) */}
+          <div
+            id="services-24-grid"
+            ref={gridRef}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal-stagger"
+          >
             {displayedServices.map((service) => {
               const isSelected = activeService.id === service.id;
               return (
-                <div
+                <button
                   key={service.id}
+                  type="button"
                   onClick={() => setActiveService(service)}
-                  className={`p-5 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-4 ${
-                    isSelected
-                      ? 'bg-[#1a0c33] border-champagne shadow-lg shadow-purple-600/20 scale-[1.02]'
-                      : 'bg-[#090416] border-white/10 hover:border-white/25 hover:bg-[#100726]'
-                  }`}
+                  className={`bento-light-card p-6 rounded-3xl text-left flex flex-col justify-between gap-4 cursor-pointer ${isSelected ? 'ring-2 ring-fuchsia-500 border-fuchsia-400' : ''
+                    }`}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-mono tracking-widest text-purple-400 uppercase">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] tracking-widest text-purple-700 uppercase font-semibold">
                         {service.cat}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[8px] font-mono bg-white/[0.06] text-champagne border border-white/10">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-fuchsia-100 text-fuchsia-800 font-semibold">
                         {service.badge}
                       </span>
                     </div>
-                    <h4 className="text-base font-semibold text-white">
+                    <h4 className="font-display text-lg font-bold text-[#120724]">
                       {service.title}
                     </h4>
-                    <p className="text-[11px] text-purple-300 font-mono">
+                    <p className="text-xs text-purple-700 font-mono">
                       {service.sub}
                     </p>
-                    <p className="text-xs text-stonewarm/80 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {service.desc}
                     </p>
                   </div>
-                  <div className="pt-2 text-[10px] font-mono text-champagne/80 flex items-center justify-between">
-                    <span>Inspect</span>
+                  <div className="pt-2 text-xs font-semibold text-purple-700 flex items-center justify-between">
+                    <span>Inspect module</span>
                     <span>→</span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* Show More / Show Less Toggle Button */}
-          <div className="flex flex-col items-center justify-center pt-6 gap-2">
+          {/* Toggle Matrix Button */}
+          <div className="flex flex-col items-center justify-center pt-4 gap-2">
             <button
               type="button"
-              onClick={() => setShowAllServices(!showAllServices)}
-              className="px-8 py-3.5 rounded-full bg-gradient-to-r from-purple-900/60 to-indigo-900/60 hover:from-purple-800 hover:to-indigo-800 border border-purple-400/40 hover:border-champagne text-white text-xs font-semibold tracking-wider uppercase transition-all duration-300 flex items-center gap-3 shadow-lg shadow-purple-900/30 hover:scale-105"
+              onClick={() => {
+                setSelectedPillar('all');
+                setSearchQuery('');
+                setShowAllServices((prev) => !prev);
+              }}
+              className="px-8 py-3.5 rounded-full bg-[#120724] hover:bg-purple-800 text-white text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-3 shadow-lg cursor-pointer"
             >
               <span>{showAllServices ? 'Show Major Services Only ↑' : 'View All 24 Services Matrix ↓'}</span>
-              <span className="text-champagne font-mono text-sm">{showAllServices ? '▲' : '▼'}</span>
             </button>
-            <span className="text-[11px] font-mono text-stonewarm/60">
+            <span className="text-[11px] font-mono text-slate-500">
               {showAllServices
                 ? 'Showing all 24 connected platform services'
-                : 'Showing 8 major flagship engines (click above to view all)'}
+                : 'Showing 8 major flagship engines (click above to view all 24)'}
             </span>
           </div>
         </div>
       </section>
 
-      {/* 4. Security & Cryptographic Data Vault */}
-      <section className="relative z-10 w-full py-24 px-6 sm:px-12 lg:px-16 border-t border-white/[0.08]">
-        <div className="w-full max-w-[1520px] mx-auto space-y-12">
+      {/* 4. Dark Security & Cryptographic Data Vault */}
+      <section className="relative z-10 w-full py-20 px-5 sm:px-10 lg:px-14">
+        <div className="w-full max-w-[1300px] mx-auto space-y-12">
           <div className="max-w-3xl space-y-4">
-            <span className="text-xs font-mono tracking-widest uppercase text-emerald-400 block font-semibold">
+            <span className="text-xs font-mono tracking-widest uppercase text-emerald-300 block font-semibold">
               DATA SECURITY &amp; CRYPTOGRAPHY
             </span>
-            <h2 className="satin-headline text-3xl sm:text-5xl font-light text-white">
-              Zero-Trust Architecture for <span className="satin-champagne font-normal">Sensitive Records.</span>
-            </h2>
-            <p className="text-sm sm:text-base text-stonewarm leading-relaxed text-[#b4a8c9]">
+            <MaskedHeading
+              as="h2"
+              title="Zero-Trust Architecture for"
+              highlight="Sensitive Records."
+              className="font-display font-bold text-3xl sm:text-5xl text-white"
+            />
+            <p className="text-sm sm:text-base text-purple-100/75 leading-relaxed">
               Patient health information is guarded with end-to-end client encryption, localized database caching, and immutable audit logs.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-7 rounded-3xl bg-[#090416] border border-white/10 space-y-4">
-              <span className="text-xs font-mono text-emerald-400 uppercase font-semibold">01 · ENCRYPTION</span>
-              <h3 className="text-xl font-semibold text-white">AES-256 Client-Side Hashing</h3>
-              <p className="text-xs sm:text-sm text-stonewarm leading-relaxed text-[#b4a8c9]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-stagger">
+            <div className="p-7 rounded-3xl bg-[#140626] border border-emerald-400/25 space-y-3">
+              <span className="text-xs font-mono text-emerald-300 uppercase font-semibold">01 · ENCRYPTION</span>
+              <h3 className="font-display text-xl font-bold text-white">AES-256 Client-Side Hashing</h3>
+              <p className="text-xs sm:text-sm text-purple-100/75 leading-relaxed">
                 Clinical notes and biometric data are encrypted locally before transmission. Keys are maintained under institutional authority.
               </p>
             </div>
 
-            <div className="p-7 rounded-3xl bg-[#090416] border border-white/10 space-y-4">
-              <span className="text-xs font-mono text-cyan-400 uppercase font-semibold">02 · PERSISTENCE</span>
-              <h3 className="text-xl font-semibold text-white">Local-First Dexie Storage</h3>
-              <p className="text-xs sm:text-sm text-stonewarm leading-relaxed text-[#b4a8c9]">
+            <div className="p-7 rounded-3xl bg-[#140626] border border-cyan-400/25 space-y-3">
+              <span className="text-xs font-mono text-cyan-300 uppercase font-semibold">02 · PERSISTENCE</span>
+              <h3 className="font-display text-xl font-bold text-white">Local-First Dexie Storage</h3>
+              <p className="text-xs sm:text-sm text-purple-100/75 leading-relaxed">
                 Doctors never face consultation delays. All active records are cached in IndexedDB via Dexie for sub-15ms interaction latency.
               </p>
             </div>
 
-            <div className="p-7 rounded-3xl bg-[#090416] border border-white/10 space-y-4">
-              <span className="text-xs font-mono text-purple-400 uppercase font-semibold">03 · AUDITABILITY</span>
-              <h3 className="text-xl font-semibold text-white">Cryptographic Prescription Trail</h3>
-              <p className="text-xs sm:text-sm text-stonewarm leading-relaxed text-[#b4a8c9]">
+            <div className="p-7 rounded-3xl bg-[#140626] border border-fuchsia-400/25 space-y-3">
+              <span className="text-xs font-mono text-fuchsia-300 uppercase font-semibold">03 · AUDITABILITY</span>
+              <h3 className="font-display text-xl font-bold text-white">Cryptographic Prescription Trail</h3>
+              <p className="text-xs sm:text-sm text-purple-100/75 leading-relaxed">
                 Every issued prescription carries a cryptographic hash preventing unauthorized alteration and pharmacy dispensation fraud.
               </p>
             </div>

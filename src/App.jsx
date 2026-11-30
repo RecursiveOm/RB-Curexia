@@ -1,36 +1,28 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import SiteLayout from './components/layout/SiteLayout.jsx';
+import { ROUTE_LOADERS } from './routeLoaders.js';
 
-// Primary Pages
-import OverviewPage from './pages/OverviewPage.jsx';
-import MissionPage from './pages/MissionPage.jsx';
-import PanaceaPage from './pages/PanaceaPage.jsx';
-import ArchitecturePage from './pages/ArchitecturePage.jsx';
-import NetworkPage from './pages/NetworkPage.jsx';
-import ConciergePage from './pages/ConciergePage.jsx';
+// Keep landing route instant; code-split secondary routes with shared prefetch loaders
+const OverviewPage = lazy(ROUTE_LOADERS['/overview']);
+const MissionPage = lazy(ROUTE_LOADERS['/mission']);
+const PanaceaPage = lazy(ROUTE_LOADERS['/panacea']);
+const ArchitecturePage = lazy(ROUTE_LOADERS['/architecture']);
+const NetworkPage = lazy(ROUTE_LOADERS['/network']);
+const ConciergePage = lazy(ROUTE_LOADERS['/concierge']);
 
-// Specialized Product Deep-Dive Pages
-import CureNestPage from './pages/CureNestPage.jsx';
-import LabonixPage from './pages/LabonixPage.jsx';
-import PharmixoPage from './pages/PharmixoPage.jsx';
-import PulsePortPage from './pages/PulsePortPage.jsx';
-import NotFoundPage from './pages/NotFoundPage.jsx';
+const CureNestPage = lazy(ROUTE_LOADERS['/curenest']);
+const LabonixPage = lazy(ROUTE_LOADERS['/labonix']);
+const PharmixoPage = lazy(ROUTE_LOADERS['/pharmixo']);
+const PulsePortPage = lazy(ROUTE_LOADERS['/pulseport']);
+const NotFoundPage = lazy(ROUTE_LOADERS['/404']);
 
-import { initializeRbcurexiaExperience } from './legacy/legacyExperience.js';
-import { submitContactInquiry, subscribeToNewsletter, recordVisitorSession } from './firebase/services.js';
+import { initSmoothScroll } from './components/animations/initSmoothScroll.js';
+import { recordVisitorSession } from './firebase/services.js';
 
 export default function App() {
   useEffect(() => {
-    // Initialize core animation & interaction runtime
-    try {
-      initializeRbcurexiaExperience({
-        submitContact: submitContactInquiry,
-        subscribeNewsletter: subscribeToNewsletter
-      });
-    } catch (err) {
-      console.warn('Experience initialization fallback:', err);
-    }
+    const cleanupScroll = initSmoothScroll();
 
     // Initial visitor session reporting
     try {
@@ -48,33 +40,36 @@ export default function App() {
     } catch {
       // Ignore strict storage restrictions
     }
+
+    return cleanupScroll;
   }, []);
 
   return (
     <BrowserRouter>
       <SiteLayout>
-        <Routes>
-          {/* Default Route redirects to /overview */}
-          <Route path="/" element={<Navigate to="/overview" replace />} />
+        <Suspense fallback={<div className="min-h-screen bg-[#0B0314]" aria-hidden="true" />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/overview" replace />} />
 
-          {/* Six Primary Numbered Pages */}
-          <Route path="/overview" element={<OverviewPage />} />
-          <Route path="/mission" element={<MissionPage />} />
-          <Route path="/panacea" element={<PanaceaPage />} />
-          <Route path="/architecture" element={<ArchitecturePage />} />
-          <Route path="/network" element={<NetworkPage />} />
-          <Route path="/concierge" element={<ConciergePage />} />
+            {/* Six Primary Numbered Pages */}
+            <Route path="/overview" element={<OverviewPage />} />
+            <Route path="/mission" element={<MissionPage />} />
+            <Route path="/panacea" element={<PanaceaPage />} />
+            <Route path="/architecture" element={<ArchitecturePage />} />
+            <Route path="/network" element={<NetworkPage />} />
+            <Route path="/concierge" element={<ConciergePage />} />
 
-          {/* Specialized Product Platforms */}
-          <Route path="/curenest" element={<CureNestPage />} />
-          <Route path="/labonix" element={<LabonixPage />} />
-          <Route path="/pharmixo" element={<PharmixoPage />} />
-          <Route path="/pulseport" element={<PulsePortPage />} />
+            {/* Specialized Product Platforms */}
+            <Route path="/curenest" element={<CureNestPage />} />
+            <Route path="/labonix" element={<LabonixPage />} />
+            <Route path="/pharmixo" element={<PharmixoPage />} />
+            <Route path="/pulseport" element={<PulsePortPage />} />
 
-          {/* Safe Fallback for Unknown Routes */}
-          <Route path="/404" element={<NotFoundPage />} />
-          <Route path="*" element={<Navigate to="/404" replace />} />
-        </Routes>
+            {/* Safe Fallback for Unknown Routes */}
+            <Route path="/404" element={<NotFoundPage />} />
+            <Route path="*" element={<Navigate to="/404" replace />} />
+          </Routes>
+        </Suspense>
       </SiteLayout>
     </BrowserRouter>
   );

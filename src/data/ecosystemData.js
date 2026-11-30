@@ -63,10 +63,10 @@ export const PRIMARY_NAV_ITEMS = [
   },
   {
     num: '08',
-    label: 'Concierge',
-    display: '08 Concierge',
+    label: 'Contact Us',
+    display: '08 Contact Us',
     path: '/concierge',
-    title: 'Executive Concierge & Mumbai HQ',
+    title: 'Contact Us & Mumbai HQ',
     desc: 'Hospital deployment briefings, healthcare tech seminars, and clinical technology internships.'
   }
 ];

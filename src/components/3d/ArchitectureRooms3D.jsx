@@ -92,13 +92,16 @@ export default function ArchitectureRooms3D() {
               type="button"
               className={`px-4 sm:px-6 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-white text-obsidian shadow-lg shadow-purple-500/20 scale-105'
-                  : 'bg-white/[0.04] text-stonewarm border border-white/10 hover:border-white/30 hover:text-white'
+                  ? 'bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/30 scale-105'
+                  : 'bg-white/[0.05] text-purple-200 border border-white/10 hover:border-fuchsia-400/50 hover:text-white'
               }`}
             >
               <img
                 src={room.logo}
                 alt={room.name}
+                width="16"
+                height="16"
+                decoding="async"
                 className="w-4 h-4 object-contain rounded-full"
               />
               <span>{room.name.split(' ')[0]}</span>
@@ -110,11 +113,11 @@ export default function ArchitectureRooms3D() {
       {/* Main Interactive Stage & Inspector Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Column: Interactive Realistic Medical Room Illustration */}
-        <div className="lg:col-span-7 relative rounded-3xl bg-[#080314] border border-white/10 p-6 sm:p-8 overflow-hidden shadow-2xl">
-          {/* Ambient Colored Backlight matching active room */}
+        <div className="lg:col-span-7 relative rounded-3xl bg-[#140626] border border-purple-400/20 p-6 sm:p-8 overflow-hidden shadow-2xl">
+          {/* Ambient Colored Backlight matching active room (zero GPU filter blur) */}
           <div
-            className="absolute -top-20 -left-20 w-80 h-80 rounded-full blur-[110px] pointer-events-none opacity-25 transition-all duration-700"
-            style={{ backgroundColor: selectedRoom.accent }}
+            className="absolute -top-28 -left-28 w-[420px] h-[420px] rounded-full pointer-events-none opacity-30 transition-all duration-700"
+            style={{ background: `radial-gradient(circle, ${selectedRoom.accent} 0%, transparent 70%)` }}
           />
 
           {/* Room Header Info with Official Brand Logo */}
@@ -124,6 +127,9 @@ export default function ArchitectureRooms3D() {
                 <img
                   src={selectedRoom.logo}
                   alt={selectedRoom.name}
+                  width="32"
+                  height="32"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -745,7 +751,7 @@ export default function ArchitectureRooms3D() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               to={selectedRoom.route}
-              className="px-6 py-3 rounded-full bg-champagne text-obsidian text-xs font-semibold uppercase tracking-wider hover:bg-white hover:scale-105 transition-all shadow-lg flex items-center gap-2"
+              className="btn-white-glow text-xs py-3 px-6"
             >
               <span>Explore Dedicated {selectedRoom.name.split(' ')[0]} Page</span>
               <span>→</span>
@@ -756,7 +762,7 @@ export default function ArchitectureRooms3D() {
                 href={selectedRoom.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 rounded-full bg-white/[0.06] border border-cyan-400/50 text-cyan-200 text-xs font-semibold uppercase tracking-wider hover:bg-white/10 hover:border-cyan-300 transition-all flex items-center gap-1.5"
+                className="btn-ghost-dark text-xs py-3 px-6"
               >
                 <span>Launch {selectedRoom.liveUrl.replace('https://', '')}</span>
                 <span>↗</span>

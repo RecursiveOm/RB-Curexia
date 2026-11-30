@@ -6,15 +6,24 @@ module.exports = {
     extend: {
       fontFamily: {
         display: ['Outfit', 'sans-serif'],
-        sans: ['Plus Jakarta Sans', 'sans-serif']
+        serif: ['Instrument Serif', 'Georgia', 'serif'],
+        sans: ['Plus Jakarta Sans', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
       },
       colors: {
-        obsidian: '#040208',
-        amethyst: '#0b0418',
-        royal: '#130728',
-        bone: '#f6f4f0',
+        void: '#0B0314',
+        voidDeep: '#140626',
+        lavenderBg: '#F8F6FF',
+        ink: '#120724',
+        magenta: '#D946EF',
+        violet: '#9333EA',
+        peach: '#FDBA74',
+        obsidian: '#0B0314',
+        amethyst: '#140626',
+        royal: '#1D0A38',
+        bone: '#F8F5FF',
         champagne: '#ede8d0',
-        stonewarm: '#a39cb4',
+        stonewarm: '#b6a9cc',
         crimson: '#b91c2c'
       }
     }

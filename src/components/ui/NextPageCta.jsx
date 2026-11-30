@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import MaskedHeading from '../animations/MaskedHeading.jsx';
 
 export default function NextPageCta({
   nextNum = '02',
@@ -8,36 +9,34 @@ export default function NextPageCta({
   link = '/mission'
 }) {
   return (
-    <section className="relative z-10 w-full py-20 px-6 sm:px-12 lg:px-16 border-t border-white/[0.08] overflow-hidden">
-      {/* Ambient background bloom */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-950/20 to-transparent pointer-events-none" />
+    <section className="relative z-10 w-full py-16 sm:py-20 px-5 sm:px-10 lg:px-14 overflow-hidden">
+      <div className="w-full max-w-[1360px] mx-auto rounded-[2rem] bg-gradient-to-br from-[#1C0A36] via-[#140626] to-[#0D041B] border border-fuchsia-400/25 p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.55)] reveal-scale">
+        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(217,70,239,0.18)_0%,transparent_70%)] pointer-events-none" />
 
-      <div className="w-full max-w-[1520px] mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative z-10">
-        <div className="max-w-2xl space-y-3">
+        <div className="max-w-2xl space-y-3 relative z-10">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] font-mono tracking-widest uppercase text-champagne">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-fuchsia-300 font-semibold">
               NEXT UP · {nextNum} {nextLabel.toUpperCase()}
             </span>
             <span className="w-6 h-[1px] bg-white/20" />
-            <span className="text-[9px] font-mono tracking-wider uppercase text-purple-300">
+            <span className="text-[10px] font-mono tracking-wider uppercase text-amber-200">
               CONTINUE JOURNEY
             </span>
           </div>
-          <h2 className="satin-headline text-3xl sm:text-4xl lg:text-5xl font-light text-white">
-            {title}
-          </h2>
-          <p className="text-sm sm:text-base text-stonewarm leading-relaxed text-[#b4a8c9]">
+          <MaskedHeading
+            as="h2"
+            title={title}
+            className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight"
+          />
+          <p className="text-sm sm:text-base text-purple-100/75 leading-relaxed">
             {description}
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <Link
-            to={link}
-            className="px-8 py-4 rounded-full bg-champagne text-obsidian font-display font-semibold text-xs tracking-wider uppercase hover:bg-white hover:scale-105 transition-all duration-300 flex items-center gap-3 shadow-xl shadow-champagne/15"
-          >
+        <div className="flex items-center gap-4 relative z-10 shrink-0">
+          <Link to={link} className="btn-white-glow">
             <span>Proceed to {nextLabel}</span>
-            <span className="text-sm font-bold">→</span>
+            <span>→</span>
           </Link>
         </div>
       </div>
